@@ -125,6 +125,13 @@ function App() {
   const choosableNodes = BASE_HUB_TREE.nodes.filter(isChoosable);
   const nextNode = choosableNodes.length === 1 ? choosableNodes[0] : null;
 
+  // The map shows one panel: the inspected star's, otherwise the one of the active phase
+  const decisionPhases = Object.keys(phaseComplete) as DecisionEffectType[];
+  const activeNode = chosenNodes.at(-1) ?? null;
+  const panelNode = [inspectedNode, activeNode].find(
+    (node) => decisionPhases.some((phase) => hasDecision(node, phase))
+  ) ?? null;
+
   // --------------- CALCULATING STATS ----------------
 
   function increaseStat(id: AttributeId) {
@@ -345,11 +352,73 @@ function App() {
         proficiencies={proficiencyChoices}
         earnedSparks={earnedSparks} />
 
+      <h1>Character Builder</h1>
+
       <HubMap nodes={BASE_HUB_TREE.nodes}
         edges={BASE_HUB_TREE.edges}
         chosenIds={chosenNodeIds}
         isChoosable={isChoosable}
-        onNodeClick={handleNodeClick} />
+        onNodeClick={handleNodeClick}
+        onBackgroundClick={resetInspectedNode}
+        panelNode={panelNode}>
+
+        {hasDecision(panelNode, "chooseOrigin")
+          && <OriginPanel originId={originId}
+            peopleId={peopleId}
+            boostChoices={boostChoices}
+            passiveAbilityId={passiveId}
+            activeAbilityId={activeId}
+            disabled={!originActive}
+            onChangeOrigin={changeOrigin}
+            onChangePeople={changePeople}
+            onChangeBoost={changeBoost}
+            onChangePassiveAbility={setPassiveId}
+            onChangeActiveAbility={setActiveId}
+          />}
+
+        {hasDecision(panelNode, "spendAp")
+          && <AttributePanel stats={stats}
+            boosts={boosts}
+            currentAp={currentAp}
+            canIncrease={(id) => apActive && canIncreaseStat(currentAp, stats, boosts, id)}
+            canDecrease={(id) => apActive && canDecreaseStat(stats, id)}
+            onStatIncrease={increaseStat}
+            onStatDecrease={decreaseStat}
+          />}
+
+        {hasDecision(panelNode, "chooseMotivation")
+          && <MotivationPanel
+            motivationId={motivationId}
+            onChangeMotivation={changeMotivation}
+            draft={motivationProficiencyDraft}
+            onChangeAttribute={changeMotivationProficiencyAttribute}
+            onChangeName={changeMotivationProficiencyName}
+            onChangeReason={changeMotivationProficiencyReason}
+            disabled={!motivationActive}
+          />}
+
+        {hasDecision(panelNode, "spendCp")
+          && <ProficiencyPanel
+            draft={proficiencyDraft}
+            entries={proficiencyChoices.filter((p) => p.source.type === "cp")}
+            currentCp={currentCp}
+            canAdd={canAddProficiency}
+            onAdd={addProficiencyEntry}
+            onChangeAttribute={changeProficiencyAttribute}
+            onChangeName={changeProficiencyName}
+            onChangeReason={changeProficiencyReason}
+            onChangeKind={changeProficiencyKind}
+            disabled={!cpActive}
+          />}
+
+        {hasDecision(panelNode, "chooseDomain")
+          && <DomainPanel
+            domainId={domainId}
+            disabled={!domainActive}
+            onChangeDomain={setDomainId}
+          />
+        }
+      </HubMap>
 
       <button onClick={() => undoLastNode()}>Undo</button>
       <button
@@ -369,66 +438,6 @@ function App() {
         <button onClick={() => changeSparks(1)}>+</button>
         <button onClick={() => changeSparks(-1)}>-</button>
       </div>
-
-      <h1>Character Builder</h1>
-
-      {(originActive || hasDecision(inspectedNode, "chooseOrigin"))
-        && <OriginPanel originId={originId}
-          peopleId={peopleId}
-          boostChoices={boostChoices}
-          passiveAbilityId={passiveId}
-          activeAbilityId={activeId}
-          disabled={!originActive}
-          onChangeOrigin={changeOrigin}
-          onChangePeople={changePeople}
-          onChangeBoost={changeBoost}
-          onChangePassiveAbility={setPassiveId}
-          onChangeActiveAbility={setActiveId}
-        />}
-
-      {(apActive || hasDecision(inspectedNode, "spendAp"))
-        && <AttributePanel stats={stats}
-          boosts={boosts}
-          currentAp={currentAp}
-          canIncrease={(id) => apActive && canIncreaseStat(currentAp, stats, boosts, id)}
-          canDecrease={(id) => apActive && canDecreaseStat(stats, id)}
-          onStatIncrease={increaseStat}
-          onStatDecrease={decreaseStat}
-        />}
-
-      {(motivationActive || hasDecision(inspectedNode, "chooseMotivation"))
-        && <MotivationPanel
-          motivationId={motivationId}
-          onChangeMotivation={changeMotivation}
-          draft={motivationProficiencyDraft}
-          onChangeAttribute={changeMotivationProficiencyAttribute}
-          onChangeName={changeMotivationProficiencyName}
-          onChangeReason={changeMotivationProficiencyReason}
-          disabled={!motivationActive}
-        />}
-
-      {(cpActive || hasDecision(inspectedNode, "spendCp"))
-        && <ProficiencyPanel
-          draft={proficiencyDraft}
-          entries={proficiencyChoices.filter((p) => p.source.type === "cp")}
-          currentCp={currentCp}
-          canAdd={canAddProficiency}
-          onAdd={addProficiencyEntry}
-          onChangeAttribute={changeProficiencyAttribute}
-          onChangeName={changeProficiencyName}
-          onChangeReason={changeProficiencyReason}
-          onChangeKind={changeProficiencyKind}
-          disabled={!cpActive}
-        />}
-
-      {(domainActive || hasDecision(inspectedNode, "chooseDomain"))
-        && <DomainPanel
-          domainId={domainId}
-          disabled={!domainActive}
-          onChangeDomain={setDomainId}
-        />
-      }
-
     </main>
   )
 }
