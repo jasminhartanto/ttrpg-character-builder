@@ -12,14 +12,15 @@ import { collectEffects } from './rules/effects'
 import { canChoose, findNodes, hasDecision, isActivePhaseComplete, isHubComplete, isPhaseActive, isPhaseLocked, validateTree, type SkillNode } from './rules/nodes'
 import { BASE_HUB_ID, BASE_HUB_TREE } from './rules/baseHub'
 import { FULL_BASE_HUB_CHARACTER, REQUIRED_STEPS_CHARACTER } from './testing/testCharacters'
+import { EMPTY_CHARACTER } from './rules/character'
 
 // IMPORT TYPES
 import type { AttributeId } from "./rules/attributes"
-import type { Stats } from './rules/attributes'
 import type { ProficiencyEntry, ProficiencyDraft, ProficiencyKind } from './rules/proficiencies'
 import type { DecisionEffectType } from './rules/effects'
 import type { TestCharacter } from './testing/testCharacters'
 import type { DomainId } from './rules/domains'
+import type { Character } from './rules/character'
 
 // IMPORT COMPONENTS
 import HubMap from './components/HubMap'
@@ -30,28 +31,28 @@ import MotivationPanel from './components/MotivationPanel'
 import ProficiencyPanel from './components/ProficiencyPanel'
 import DomainPanel from './components/DomainPanel'
 
-
+// TEST TREE BEFORE START 
 validateTree(BASE_HUB_TREE);
 
 function App() {
   // ------- STATES ---------
+  const [character, setCharacter] = useState<Character>(EMPTY_CHARACTER);
+  const { stats,
+    originId,
+    peopleId,
+    boostChoices,
+    originPassiveId,
+    originActiveId,
+    earnedSparks,
+    domainId,
+    motivationId,
+    motivationProficiencyDraft,
+    proficiencyChoices,
+    chosenNodeIds
+  } = character;
 
-  const [stats, setStats] = useState<Stats>(EMPTY_STATS);
-  const [originId, setOriginId] = useState<string | null>(null);
-  const [peopleId, setPeopleId] = useState<string | null>(null);
-  const [boostChoices, setBoostChoices] = useState<(AttributeId | null)[]>([]);
-  const [passiveId, setPassiveId] = useState<string | null>(null);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [motivationId, setMotivationId] = useState<string | null>(null);
-  const [motivationProficiencyDraft, setMotivationProficiencyDraft] = useState<ProficiencyDraft>({
-    attribute: null, name: "", reason: "", kind: "proficiency"
-  });
   const [proficiencyDraft, setProficiencyDraft] = useState<ProficiencyDraft>(EMPTY_PROFICIENCY_DRAFT)
-  const [proficiencyChoices, setProficiencyChoices] = useState<ProficiencyEntry[]>([]);
-  const [earnedSparks, setEarnedSparks] = useState<number>(0);
-  const [chosenNodeIds, setChosenNodeIds] = useState<string[]>([]);
   const [inspectedNodeId, setInspectedNodeId] = useState<string | null>(null);
-  const [domainId, setDomainId] = useState<DomainId | null>(null);
 
   // ------- DERIVED CONSTANTS ------
 
@@ -73,8 +74,8 @@ function App() {
 
   const motivationPassiveAbility = motivationPassive(motivationId);
 
-  const chosenAbilities = findAbilities([passiveId,
-    activeId,
+  const chosenAbilities = findAbilities([originPassiveId,
+    originActiveId,
     motivationLocked ? (motivationPassiveAbility?.id ?? null) : null]);
   const chosenEffects = collectEffects([...chosenAbilities, ...chosenNodes]);
 
@@ -97,7 +98,7 @@ function App() {
     && canAffordProficiency(proficiencyDraft.kind, currentCp);
 
   //------- COMPLETE PHASES ---------
-  const originComplete = isOriginComplete(originId, peopleId, boostChoices, passiveId, activeId);
+  const originComplete = isOriginComplete(originId, peopleId, boostChoices, originPassiveId, originActiveId);
   const motivationComplete = isMotivationComplete(motivationId,
     motivationProficiencyDraft)
     && motivationProficiencyDraft.attribute !== null
@@ -136,50 +137,78 @@ function App() {
 
   function increaseStat(id: AttributeId) {
     if (apActive && canIncreaseStat(currentAp, stats, boosts, id))
-      setStats(prev => ({ ...prev, [id]: prev[id] + 1 }));
+      setCharacter(prev => ({
+        ...prev, stats: {
+          ...prev.stats,
+          [id]: prev.stats[id] + 1
+        }
+      }));
   }
 
   function decreaseStat(id: AttributeId) {
     if (apActive && canDecreaseStat(stats, id))
-      setStats(prev => ({ ...prev, [id]: prev[id] - 1 }));
+      setCharacter(prev => ({
+        ...prev, stats: {
+          ...prev.stats,
+          [id]: prev.stats[id] - 1
+        }
+      }));
   }
 
   // --------- CHANGE FUNCTIONS ------------
   function changeOrigin(newOriginId: string | null) {
-    setOriginId(newOriginId);
-    setPeopleId(null);
-
     const newOrigin = ORIGINS.find((o) => o.id === newOriginId);
-    setBoostChoices(newOrigin ? newOrigin.boosts.map(() => null) : []);
-
-    setPassiveId(null);
-    setActiveId(null);
+    setCharacter(prev => ({
+      ...prev,
+      originId: newOriginId,
+      peopleId: null,
+      boostChoices: newOrigin ? newOrigin.boosts.map(() => null) : [],
+      originPassiveId: null,
+      originActiveId: null
+    }))
   }
 
   function changePeople(newPeopleId: string | null) {
-    setPeopleId(newPeopleId);
-    setPassiveId(null);
-    setActiveId(null);
+    setCharacter(prev => ({
+      ...prev,
+      peopleId: newPeopleId,
+      originPassiveId: null,
+      originActiveId: null
+    }));
   }
 
   function changeBoost(index: number, attributeId: AttributeId | null) {
-    setBoostChoices(prev => prev.map((choice, j) => j === index ? attributeId : choice));
+    setCharacter(prev => ({
+      ...prev,
+      boostChoices: prev.boostChoices.map(
+        (choice, j) => j === index ? attributeId : choice
+      )
+    }));
   }
 
   function changeMotivation(newMotivationId: string | null) {
-    setMotivationId(newMotivationId);
+    setCharacter(prev => ({ ...prev, motivationId: newMotivationId }));
   }
 
   function changeMotivationProficiencyAttribute(newAttribute: AttributeId | null) {
-    setMotivationProficiencyDraft(prev => ({ ...prev, attribute: newAttribute }));
+    setCharacter(prev => ({
+      ...prev,
+      motivationProficiencyDraft: { ...prev.motivationProficiencyDraft, attribute: newAttribute }
+    }));
   }
 
   function changeMotivationProficiencyName(newName: string) {
-    setMotivationProficiencyDraft(prev => ({ ...prev, name: newName }));
+    setCharacter(prev => ({
+      ...prev,
+      motivationProficiencyDraft: { ...prev.motivationProficiencyDraft, name: newName }
+    }));
   }
 
   function changeMotivationProficiencyReason(newReason: string) {
-    setMotivationProficiencyDraft(prev => ({ ...prev, reason: newReason }));
+    setCharacter(prev => ({
+      ...prev,
+      motivationProficiencyDraft: { ...prev.motivationProficiencyDraft, reason: newReason }
+    }));
   }
 
   function changeProficiencyAttribute(newAttribute: AttributeId | null) {
@@ -199,23 +228,38 @@ function App() {
   }
 
   function changeSparks(value: number) {
-    setEarnedSparks((prev) => Math.max(0, prev + value));
+    setCharacter((prev) => ({ ...prev, earnedSparks: Math.max(0, prev.earnedSparks + value) }));
+  }
+
+  function changeOriginPassiveAbility(passive: string | null) {
+    setCharacter(prev => ({ ...prev, originPassiveId: passive }))
+  }
+
+  function changeOriginActiveAbility(active: string | null) {
+    setCharacter(prev => ({ ...prev, originActiveId: active }))
+  }
+
+  function changeDomain(domain: DomainId | null) {
+    setCharacter(prev => ({ ...prev, domainId: domain }));
   }
 
   // ---------- TEST CHARACTER -----------
-  function loadTestCharacter(character: TestCharacter) {
-    setOriginId(character.originId);
-    setPeopleId(character.peopleId);
-    setBoostChoices(character.boostChoices);
-    setPassiveId(character.passiveId);
-    setActiveId(character.activeId);
-    setStats(character.stats);
-    setMotivationId(character.motivationId);
-    setMotivationProficiencyDraft(character.motivationProficiencyDraft);
-    setProficiencyChoices(character.proficiencyChoices);
-    setDomainId(character.domainId);
-    setEarnedSparks(character.earnedSparks);
-    setChosenNodeIds(character.chosenNodeIds);
+  function loadTestCharacter(testCharacter: TestCharacter) {
+    setCharacter(prev => ({
+      ...prev,
+      stats: testCharacter.stats,
+      originId: testCharacter.originId,
+      peopleId: testCharacter.peopleId,
+      boostChoices: testCharacter.boostChoices,
+      originPassiveId: testCharacter.passiveId,
+      originActiveId: testCharacter.activeId,
+      domainId: testCharacter.domainId,
+      earnedSparks: testCharacter.earnedSparks,
+      motivationId: testCharacter.motivationId,
+      motivationProficiencyDraft: testCharacter.motivationProficiencyDraft,
+      proficiencyChoices: testCharacter.proficiencyChoices,
+      chosenNodeIds: testCharacter.chosenNodeIds
+    }));
 
     setProficiencyDraft(EMPTY_PROFICIENCY_DRAFT);
     resetInspectedNode();
@@ -223,7 +267,16 @@ function App() {
 
   // ---------- PROFICIENCY FUNCTIONS -----------
 
-  function addProficiencyEntry(draft: ProficiencyDraft) {
+  function addProficiencyEntry(entry: ProficiencyEntry) {
+    setCharacter(prev => ({
+      ...prev,
+      proficiencyChoices: [
+        ...prev.proficiencyChoices, entry
+      ]
+    }));
+  }
+
+  function buyProficiency(draft: ProficiencyDraft) {
     if (!cpActive
       || draft.kind === null
       || draft.attribute === null
@@ -244,8 +297,9 @@ function App() {
       }
     }
 
-    setProficiencyChoices(prev => [...prev, newProficiency]);
+    addProficiencyEntry(newProficiency);
     setProficiencyDraft(EMPTY_PROFICIENCY_DRAFT);
+
   }
 
   function commitMotivationProficiency() {
@@ -266,7 +320,7 @@ function App() {
         }
       }
 
-      setProficiencyChoices(prev => [...prev, newProficiency]);
+      addProficiencyEntry(newProficiency);
     }
   }
 
@@ -298,7 +352,10 @@ function App() {
     if (motivationActive)
       commitMotivationProficiency();
 
-    setChosenNodeIds(prev => [...prev, node.id]);
+    setCharacter(prev => ({
+      ...prev,
+      chosenNodeIds: [...prev.chosenNodeIds, node.id]
+    }));
   }
 
 
@@ -310,28 +367,38 @@ function App() {
 
     // delete CP node --> then reset proficiencies and flaws bought with CP
     if (cpActive)
-      setProficiencyChoices(prev => prev.filter((p) =>
-        p.source.type !== "cp" || p.source.step !== chosenNodeIds.length));
+      setCharacter(prev => ({
+        ...prev,
+        proficiencyChoices: prev.proficiencyChoices.filter((p) =>
+          p.source.type !== "cp" || p.source.step !== chosenNodeIds.length)
+      }));
+
 
     // delete AP node? Then reset stats
     if (apActive)
-      setStats(EMPTY_STATS);
+      setCharacter(prev => ({ ...prev, stats: EMPTY_STATS }));
 
     // delete origin node --> Then reset origin
     if (originActive)
       changeOrigin(null);
 
     if (domainActive)
-      setDomainId(null);
+      changeDomain(null);
 
     // enter motivation phase? --> simulate phase after undoing for motivation states
     const nodesAfterUndo = chosenNodes.slice(0, -1);
 
     if (isPhaseActive(nodesAfterUndo, "chooseMotivation"))
-      setProficiencyChoices(prev => prev.filter((p) => p.source.type !== "motivation"));
+      setCharacter(prev => ({
+        ...prev,
+        proficiencyChoices: prev.proficiencyChoices.filter((p) => p.source.type !== "motivation")
+      }));
 
     // lastly, set state for chosenNodeIds
-    setChosenNodeIds(prev => prev.slice(0, -1));
+    setCharacter(prev => ({
+      ...prev,
+      chosenNodeIds: prev.chosenNodeIds.slice(0, -1)
+    }));
   }
 
   // -----------------------------------------
@@ -366,14 +433,14 @@ function App() {
           && <OriginPanel originId={originId}
             peopleId={peopleId}
             boostChoices={boostChoices}
-            passiveAbilityId={passiveId}
-            activeAbilityId={activeId}
+            passiveAbilityId={originPassiveId}
+            activeAbilityId={originActiveId}
             disabled={!originActive}
             onChangeOrigin={changeOrigin}
             onChangePeople={changePeople}
             onChangeBoost={changeBoost}
-            onChangePassiveAbility={setPassiveId}
-            onChangeActiveAbility={setActiveId}
+            onChangePassiveAbility={changeOriginPassiveAbility}
+            onChangeActiveAbility={changeOriginActiveAbility}
           />}
 
         {hasDecision(panelNode, "spendAp")
@@ -403,7 +470,7 @@ function App() {
             entries={proficiencyChoices.filter((p) => p.source.type === "cp")}
             currentCp={currentCp}
             canAdd={canAddProficiency}
-            onAdd={addProficiencyEntry}
+            onAdd={buyProficiency}
             onChangeAttribute={changeProficiencyAttribute}
             onChangeName={changeProficiencyName}
             onChangeReason={changeProficiencyReason}
@@ -415,7 +482,7 @@ function App() {
           && <DomainPanel
             domainId={domainId}
             disabled={!domainActive}
-            onChangeDomain={setDomainId}
+            onChangeDomain={changeDomain}
           />
         }
       </HubMap>
