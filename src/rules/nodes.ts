@@ -135,6 +135,10 @@ export function hasDecision(node: SkillNode | null, phase: DecisionEffectType): 
     return node?.effects.some((e) => e.type === phase) ?? false;
 }
 
+export function allowsFlaws(node: SkillNode | null): boolean {
+    return node?.effects.some((e) => e.type === "spendCp" && e.allowFlaws) ?? false;
+}
+
 // ----------- OTHER HELPERS --------------
 export function findNodes(chosenNodeIds: string[], nodes: SkillNode[]): SkillNode[] {
     return chosenNodeIds.map((id) => {

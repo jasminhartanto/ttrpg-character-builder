@@ -9,7 +9,7 @@ import { addStats } from './rules/attributes'
 import { isMotivationComplete, motivationPassive } from './rules/motivations'
 import { calculateRemainingCp, canAffordProficiency, canIncreaseProficiency, EMPTY_PROFICIENCY_DRAFT, isProficiencyDraftComplete, MAX_PROFICIENCY_LEVEL } from './rules/proficiencies'
 import { collectEffects } from './rules/effects'
-import { canChoose, findNodes, hasDecision, isActivePhaseComplete, isHubComplete, isPhaseActive, isPhaseLocked, validateTree, type SkillNode } from './rules/nodes'
+import { allowsFlaws, canChoose, findNodes, hasDecision, isActivePhaseComplete, isHubComplete, isPhaseActive, isPhaseLocked, validateTree, type SkillNode } from './rules/nodes'
 import { BASE_HUB_ID, BASE_HUB_TREE } from './rules/baseHub'
 import { FULL_BASE_HUB_CHARACTER, REQUIRED_STEPS_CHARACTER } from './testing/testCharacters'
 import { EMPTY_CHARACTER } from './rules/character'
@@ -65,6 +65,7 @@ function App() {
   const boosts = calculateBoosts(boostChoices);
   const chosenNodes = findNodes(chosenNodeIds, BASE_HUB_TREE.nodes);
   const inspectedNode = BASE_HUB_TREE.nodes.find((n) => n.id === inspectedNodeId) ?? null;
+  const activeNode = chosenNodes.at(-1) ?? null;
 
   // -------- ACTIVE PHASES ----------
   const originActive = isPhaseActive(chosenNodes, "chooseOrigin");
@@ -72,6 +73,7 @@ function App() {
   const apActive = isPhaseActive(chosenNodes, "spendAp");
   const cpActive = isPhaseActive(chosenNodes, "spendCp");
   const domainActive = isPhaseActive(chosenNodes, "chooseDomain");
+  const flawsAllowed = allowsFlaws(activeNode);
 
   // -------- LOCKED PHASES -----------
   const motivationLocked = isPhaseLocked(chosenNodes, "chooseMotivation");
@@ -101,7 +103,8 @@ function App() {
       proficiencyDraft.attribute,
       proficiencyDraft.name,
       MAX_PROFICIENCY_LEVEL)
-    && canAffordProficiency(proficiencyDraft.kind, currentCp);
+    && canAffordProficiency(proficiencyDraft.kind, currentCp)
+    && (flawsAllowed || proficiencyDraft.kind !== "flaw");
 
   //------- COMPLETE PHASES ---------
   const originComplete = isOriginComplete(originId, peopleId, boostChoices, originPassiveId, originActiveId);
@@ -134,7 +137,6 @@ function App() {
 
   // The map shows one panel: the inspected star's, otherwise the one of the active phase
   const decisionPhases = Object.keys(phaseComplete) as DecisionEffectType[];
-  const activeNode = chosenNodes.at(-1) ?? null;
   const panelNode = [inspectedNode, activeNode].find(
     (node) => decisionPhases.some((phase) => hasDecision(node, phase))
   ) ?? null;
@@ -301,7 +303,8 @@ function App() {
       || draft.attribute === null
       || !isProficiencyDraftComplete(draft)
       || !canIncreaseProficiency(proficiencyChoices, draft.kind, draft.attribute, draft.name, MAX_PROFICIENCY_LEVEL)
-      || !canAffordProficiency(draft.kind, currentCp))
+      || !canAffordProficiency(draft.kind, currentCp)
+      || (draft.kind === "flaw" && !flawsAllowed))
       return;
 
     const newProficiency: ProficiencyEntry = {
@@ -510,6 +513,7 @@ function App() {
                 onChangeName={changeProficiencyName}
                 onChangeReason={changeProficiencyReason}
                 onChangeKind={changeProficiencyKind}
+                flawsAllowed={flawsAllowed}
                 disabled={!cpActive}
               />}
 

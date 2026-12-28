@@ -46,7 +46,10 @@ export const BASE_HUB_TREE: SkillTree = {
             positionX: 420,
             positionY: 340,
             effects: [
-                { type: "spendCp" },
+                {
+                    type: "spendCp",
+                    allowFlaws: true
+                },
                 {
                     type: "cp",
                     amount: 3
@@ -243,7 +246,10 @@ export const BASE_HUB_TREE: SkillTree = {
             positionX: 920,
             positionY: 655,
             effects: [
-                { type: "spendCp" },
+                {
+                    type: "spendCp",
+                    allowFlaws: false
+                },
                 {
                     type: "cp",
                     amount: 1

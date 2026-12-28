@@ -11,6 +11,7 @@ type ProficiencyPanelProps = {
     onChangeName: (name: string) => void,
     onChangeReason: (reason: string) => void,
     onChangeKind: (kind: ProficiencyKind | null) => void,
+    flawsAllowed: boolean,
     disabled: boolean
 };
 
@@ -24,6 +25,7 @@ export default function ProficiencyPanel({
     onChangeName,
     onChangeReason,
     onChangeKind,
+    flawsAllowed,
     disabled
 }: ProficiencyPanelProps) {
     return (
@@ -45,7 +47,7 @@ export default function ProficiencyPanel({
                     )}>
                     <option value="">Choose if proficiency or flaw</option>
                     <option value="proficiency">Proficiency</option>
-                    <option value="flaw">Flaw</option>
+                    {flawsAllowed && <option value="flaw">Flaw</option>}
                 </select>
 
                 <p>

@@ -29,7 +29,10 @@ export type DecisionEffect =
     | { type: "chooseOrigin" }
     | { type: "chooseMotivation" }
     | { type: "spendAp" }
-    | { type: "spendCp" }
+    | {
+        type: "spendCp",
+        allowFlaws: boolean
+    }
     | { type: "chooseDomain" }
 
 export type Effect =
