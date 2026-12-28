@@ -1,7 +1,8 @@
-import { EMPTY_CHARACTER } from "../rules/character";
+import { createCharacter } from "../rules/character";
 import { type Character } from "../rules/character";
 
 const STORAGE_KEY = "character";
+const LIST_STORAGE_KEY = "characters";
 
 export function saveCharacter(character: Character): void {
     const text = JSON.stringify(character);
@@ -16,13 +17,38 @@ export function loadCharacter(): Character | null {
     return parseCharacter(charText);
 }
 
+export function loadCharacters(): Character[] {
+    const text = localStorage.getItem(LIST_STORAGE_KEY);
+    if (text === null)
+        return [];
+    try {
+        const loaded = JSON.parse(text) as Partial<Character>[];
+        return loaded.map((c) => completeCharacter(c));
+    } catch {
+        return [];
+    }
+}
+
+export function saveToCharacterList(character: Character): void {
+    const characters = loadCharacters();
+    let newCharacters: Character[];
+    
+    if (characters.some((c) => c.id === character.id))
+         newCharacters = characters.map((c) => c.id === character.id ? character : c);
+    else
+        newCharacters = [...characters, character];
+
+    const text = JSON.stringify(newCharacters);
+    localStorage.setItem(LIST_STORAGE_KEY, text);
+}
+
 export function exportCharacter(character: Character): void {
     const text = JSON.stringify(character, null, 2);
     const file = new Blob([text], {
         type: "application/json"
     });
     const url = URL.createObjectURL(file);
-    
+
     const characterName = character.name.trim();
     const fileName = characterName === "" ? "character" : characterName;
 
@@ -37,10 +63,14 @@ export function exportCharacter(character: Character): void {
 function parseCharacter(charText: string): Character | null {
     try {
         const loaded = JSON.parse(charText) as Partial<Character>
-        return { ...EMPTY_CHARACTER, ...loaded };
+        return completeCharacter(loaded);
     } catch {
         return null;
     }
+}
+
+function completeCharacter(loaded: Partial<Character>): Character {
+    return { ...createCharacter(), ...loaded };
 }
 
 export async function importCharacter(file: File): Promise<Character | null> {

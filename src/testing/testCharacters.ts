@@ -3,6 +3,7 @@ import type { Character } from "../rules/character";
 
 // The four required nodes are chosen and complete, 6 Sparks left. Next: weapon or Domain Spark.
 export const REQUIRED_STEPS_CHARACTER: Character = {
+    id: "test-required",
     name: "RequiredStepsCharacter",
     originId: "earthly",
     peopleId: "human",
@@ -59,6 +60,7 @@ export const REQUIRED_STEPS_CHARACTER: Character = {
 // All 10 Sparks are spent, only "start adventure" is left. Takes both the weapon and the magic path.
 export const FULL_BASE_HUB_CHARACTER: Character = {
     ...REQUIRED_STEPS_CHARACTER,
+    id: "test-full",
     name: "FullBaseHubCharacter",
     proficiencyChoices: [
         ...REQUIRED_STEPS_CHARACTER.proficiencyChoices,

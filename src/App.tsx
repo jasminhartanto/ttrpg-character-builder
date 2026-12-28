@@ -12,7 +12,8 @@ import { collectEffects } from './rules/effects'
 import { allowsFlaws, canChoose, findNodes, hasDecision, isActivePhaseComplete, isHubComplete, isPhaseActive, isPhaseLocked, validateTree, type SkillNode } from './rules/nodes'
 import { BASE_HUB_ID, BASE_HUB_TREE } from './rules/baseHub'
 import { FULL_BASE_HUB_CHARACTER, REQUIRED_STEPS_CHARACTER } from './testing/testCharacters'
-import { EMPTY_CHARACTER } from './rules/character'
+import { createCharacter } from './rules/character'
+import { exportCharacter, importCharacter, loadCharacter, loadCharacters, saveToCharacterList } from './storage/characterStorage'
 
 // IMPORT TYPES
 import type { AttributeId } from "./rules/attributes"
@@ -30,7 +31,6 @@ import MotivationPanel from './components/MotivationPanel'
 import ProficiencyPanel from './components/ProficiencyPanel'
 import DomainPanel from './components/DomainPanel'
 import RulesPage from './components/RulesPage'
-import { exportCharacter, importCharacter, loadCharacter, saveCharacter } from './storage/characterStorage'
 
 // TEST TREE BEFORE START 
 validateTree(BASE_HUB_TREE);
@@ -42,7 +42,7 @@ function App() {
 
   const [currentTab, setCurrentTab] = useState<TabKind>("starMap");
 
-  const [character, setCharacter] = useState<Character>(EMPTY_CHARACTER);
+  const [character, setCharacter] = useState<Character>(createCharacter);
   const { stats,
     originId,
     peopleId,
@@ -59,6 +59,7 @@ function App() {
 
   const [proficiencyDraft, setProficiencyDraft] = useState<ProficiencyDraft>(EMPTY_PROFICIENCY_DRAFT)
   const [inspectedNodeId, setInspectedNodeId] = useState<string | null>(null);
+  const [savedCharacters, setSavedCharacters] = useState<Character[]>(loadCharacters);
 
   // ------- DERIVED CONSTANTS ------
 
@@ -273,6 +274,11 @@ function App() {
       return;
 
     replaceCharacter(char);
+  }
+
+  function handleSaveCharacter() {
+    saveToCharacterList(character);
+    setSavedCharacters(loadCharacters());
   }
 
   async function handleImportCharacter(file: File | undefined) {
@@ -539,7 +545,7 @@ function App() {
           <button onClick={() => replaceCharacter(REQUIRED_STEPS_CHARACTER)}>Required Steps Character</button>
           <button onClick={() => changeSparks(1)}>+1 Spark</button>
           <button onClick={() => changeSparks(-1)}>-1 Spark</button>
-          <button onClick={() => saveCharacter(character)}>Save Character in Local Storage</button>
+          <button onClick={() => handleSaveCharacter()}>Save Character in Local Storage</button>
           <button onClick={() => handleLoadCharacter()}>Load Character</button>
           <button onClick={() => exportCharacter(character)}>Export Character</button>
           <label>
@@ -553,6 +559,16 @@ function App() {
               }}
             />
           </label>
+
+          <ul>
+            {savedCharacters.map((c) => (
+              <li key={c.id}>
+                <button onClick={() => replaceCharacter(c)}>
+                  {c.name || "Untitled"}
+                </button>
+              </li>
+            ))}
+          </ul>
         </>
       )}
 
