@@ -139,6 +139,13 @@ export function allowsFlaws(node: SkillNode | null): boolean {
     return node?.effects.some((e) => e.type === "spendCp" && e.allowFlaws) ?? false;
 }
 
+// The path the player took: one edge from each chosen node to the next one, in the order of choosing.
+// A repeated node counts only once (Set keeps the first occurrence).
+export function playerPath(chosenIds: string[]): Edge[] {
+    const visited = [...new Set(chosenIds)];
+    return visited.slice(1).map((id, i) => ({ from: visited[i], to: id }));
+}
+
 // ----------- OTHER HELPERS --------------
 export function findNodes(chosenNodeIds: string[], nodes: SkillNode[]): SkillNode[] {
     return chosenNodeIds.map((id) => {

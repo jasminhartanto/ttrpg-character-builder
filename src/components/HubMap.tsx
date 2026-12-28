@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { timesChosen, type Edge, type SkillNode } from "../rules/nodes";
+import { playerPath, timesChosen, type Edge, type SkillNode } from "../rules/nodes";
 import { NODE_NAMES } from "./nodeNames";
 
 type HubMapProps = {
@@ -30,26 +30,40 @@ export default function HubMap({
     panelNode,
     children
 }: HubMapProps) {
+    const path = playerPath(chosenIds);
+
+    function findNode(id: string): SkillNode {
+        const node = nodes.find((n) => n.id === id);
+        if (node === undefined)
+            throw new Error(`Unknown node id on the map: ${id}`);
+        return node;
+    }
+
     return (
         <div className="hub-map theme-night">
             <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}>
                 <Sky onClick={onBackgroundClick} />
 
-                {edges.map((e) => {
-                    const from = nodes.find((n) => n.id === e.from);
-                    const to = nodes.find((n) => n.id === e.to);
+                {/* System edges: what is possible */}
+                {edges
+                    .filter((e) => !path.some((p) => p.from === e.from && p.to === e.to))
+                    .map((e) => (
+                        <Thread
+                            key={`${e.from}-${e.to}`}
+                            from={findNode(e.from)}
+                            to={findNode(e.to)}
+                            reachable={chosenIds.includes(e.from) && !chosenIds.includes(e.to)}
+                        />
+                    ))}
 
-                    if (from === undefined || to === undefined)
-                        throw new Error(`One of these nodes is undefined: ${e.from}, ${e.to}`)
-
-                    return <Thread
-                        key={`${e.from}-${e.to}`}
-                        from={from}
-                        to={to}
-                        fromChosen={chosenIds.includes(from.id)}
-                        toChosen={chosenIds.includes(to.id)}
+                {/* Player edges: the path actually taken */}
+                {path.map((p) => (
+                    <GoldThread
+                        key={`${p.from}-${p.to}`}
+                        from={findNode(p.from)}
+                        to={findNode(p.to)}
                     />
-                })}
+                ))}
 
                 {nodes.map((n) => (
                     <Star
@@ -102,33 +116,33 @@ function Star({ node, times, choosable, onClick }: StarProps) {
     );
 }
 
-// ---------- THREAD (EDGE) ----------
+// ---------- THREADS (EDGES) ----------
 
-type ThreadProps = {
-    from: SkillNode,
-    to: SkillNode,
-    fromChosen: boolean,
-    toChosen: boolean
-};
+function Thread({ from, to, reachable }: { from: SkillNode, to: SkillNode, reachable: boolean }) {
+    return <path className={`thread ${reachable ? "reachable" : ""}`} d={curve(from, to, 0)} />;
+}
 
-function Thread({ from, to, fromChosen, toChosen }: ThreadProps) {
-    if (fromChosen && toChosen)
-        return <>
-            <path className="thread gold-dark" d={curve(from, to, 11)} />
-            <path className="thread gold-light" d={curve(from, to, -11)} />
-        </>;
-
-    return <path className={`thread ${fromChosen ? "reachable" : ""}`} d={curve(from, to, 0)} />;
+function GoldThread({ from, to }: { from: SkillNode, to: SkillNode }) {
+    return <>
+        <path className="thread gold-dark" d={curve(from, to, 11)} />
+        <path className="thread gold-light" d={curve(from, to, -11)} />
+    </>;
 }
 
 // SVG path: M = start point, C = curve with two control points and the end point.
-// bend pushes the control points up/down, so two threads twist around each other.
+// bend pushes the control points apart, so two threads twist around each other.
 function curve(from: SkillNode, to: SkillNode, bend: number): string {
-    const half = (to.positionX - from.positionX) / 2;
-    return `M ${from.positionX} ${from.positionY}`
-        + ` C ${from.positionX + half} ${from.positionY + bend},`
-        + ` ${to.positionX - half} ${to.positionY - bend},`
-        + ` ${to.positionX} ${to.positionY}`;
+    const { positionX: x1, positionY: y1 } = from;
+    const { positionX: x2, positionY: y2 } = to;
+
+    // Stars above each other: bow out to the right, around the stars in between
+    if (x1 === x2) {
+        const bow = Math.min(Math.abs(y2 - y1) * 0.3, 90);
+        return `M ${x1} ${y1} C ${x1 + bow + bend} ${y1}, ${x2 + bow - bend} ${y2}, ${x2} ${y2}`;
+    }
+
+    const half = (x2 - x1) / 2;
+    return `M ${x1} ${y1} C ${x1 + half} ${y1 + bend}, ${x2 - half} ${y2 - bend}, ${x2} ${y2}`;
 }
 
 // ---------- SKY (BACKGROUND) ----------
