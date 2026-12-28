@@ -30,7 +30,7 @@ import MotivationPanel from './components/MotivationPanel'
 import ProficiencyPanel from './components/ProficiencyPanel'
 import DomainPanel from './components/DomainPanel'
 import RulesPage from './components/RulesPage'
-import { loadCharacter, saveCharacter } from './storage/characterStorage'
+import { exportCharacter, importCharacter, loadCharacter, saveCharacter } from './storage/characterStorage'
 
 // TEST TREE BEFORE START 
 validateTree(BASE_HUB_TREE);
@@ -263,6 +263,17 @@ function App() {
       return;
 
     replaceCharacter(char);
+  }
+
+  async function handleImportCharacter(file: File | undefined) {
+    if (file === undefined)
+      return;
+
+    const loaded = await importCharacter(file);
+    if (loaded === null)
+      return;
+
+    replaceCharacter(loaded);
   }
 
   // ---------- PROFICIENCY FUNCTIONS -----------
@@ -511,8 +522,20 @@ function App() {
           <button onClick={() => replaceCharacter(REQUIRED_STEPS_CHARACTER)}>Required Steps Character</button>
           <button onClick={() => changeSparks(1)}>+1 Spark</button>
           <button onClick={() => changeSparks(-1)}>-1 Spark</button>
-          <button onClick={() => saveCharacter(character)}>Save Character</button>
+          <button onClick={() => saveCharacter(character)}>Save Character in Local Storage</button>
           <button onClick={() => handleLoadCharacter()}>Load Character</button>
+          <button onClick={() => exportCharacter(character)}>Export Character</button>
+          <label>
+            Import Character
+            <input
+              type="file"
+              accept=".json"
+              onChange={(e) => {
+                handleImportCharacter(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
         </>
       )}
 
