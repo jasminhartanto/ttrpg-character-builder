@@ -30,12 +30,18 @@ import OriginPanel from './components/OriginPanel'
 import MotivationPanel from './components/MotivationPanel'
 import ProficiencyPanel from './components/ProficiencyPanel'
 import DomainPanel from './components/DomainPanel'
+import RulesPage from './components/RulesPage'
 
 // TEST TREE BEFORE START 
 validateTree(BASE_HUB_TREE);
 
+type TabKind = "starMap" | "characterSheet" | "rules";
+
 function App() {
   // ------- STATES ---------
+
+  const [currentTab, setCurrentTab] = useState<TabKind>("starMap");
+
   const [character, setCharacter] = useState<Character>(EMPTY_CHARACTER);
   const { stats,
     originId,
@@ -407,104 +413,116 @@ function App() {
 
   return (
     <main>
-      <CharacterSheet
-        totalStats={totalStats}
-        originId={originId}
-        peopleId={peopleId}
-        domainId={domainId}
-        chosenAbilities={chosenAbilities}
-        effects={chosenEffects}
-        chosenIds={chosenNodeIds}
-        allNodes={BASE_HUB_TREE.nodes}
-        proficiencies={proficiencyChoices}
-        earnedSparks={earnedSparks} />
 
-      <h1>Character Builder</h1>
+      <button onClick={() => setCurrentTab("starMap")}>Star Map</button>
+      <button onClick={() => setCurrentTab("characterSheet")}>Character Sheet</button>
+      <button onClick={() => setCurrentTab("rules")}>Rules Section</button>
 
-      <HubMap nodes={BASE_HUB_TREE.nodes}
-        edges={BASE_HUB_TREE.edges}
-        chosenIds={chosenNodeIds}
-        isChoosable={isChoosable}
-        onNodeClick={handleNodeClick}
-        onBackgroundClick={resetInspectedNode}
-        panelNode={panelNode}>
+      <p>Current tab: {currentTab}</p>
 
-        {hasDecision(panelNode, "chooseOrigin")
-          && <OriginPanel originId={originId}
-            peopleId={peopleId}
-            boostChoices={boostChoices}
-            passiveAbilityId={originPassiveId}
-            activeAbilityId={originActiveId}
-            disabled={!originActive}
-            onChangeOrigin={changeOrigin}
-            onChangePeople={changePeople}
-            onChangeBoost={changeBoost}
-            onChangePassiveAbility={changeOriginPassiveAbility}
-            onChangeActiveAbility={changeOriginActiveAbility}
-          />}
+      {(currentTab === "starMap" || currentTab === "characterSheet") && (
+        <CharacterSheet
+          totalStats={totalStats}
+          originId={originId}
+          peopleId={peopleId}
+          domainId={domainId}
+          chosenAbilities={chosenAbilities}
+          effects={chosenEffects}
+          chosenIds={chosenNodeIds}
+          allNodes={BASE_HUB_TREE.nodes}
+          proficiencies={proficiencyChoices}
+          earnedSparks={earnedSparks} />
+      )}
 
-        {hasDecision(panelNode, "spendAp")
-          && <AttributePanel stats={stats}
-            boosts={boosts}
-            currentAp={currentAp}
-            canIncrease={(id) => apActive && canIncreaseStat(currentAp, stats, boosts, id)}
-            canDecrease={(id) => apActive && canDecreaseStat(stats, id)}
-            onStatIncrease={increaseStat}
-            onStatDecrease={decreaseStat}
-          />}
+      {currentTab === "starMap" && (
+        <>
+          <h1>Character Builder</h1>
 
-        {hasDecision(panelNode, "chooseMotivation")
-          && <MotivationPanel
-            motivationId={motivationId}
-            onChangeMotivation={changeMotivation}
-            draft={motivationProficiencyDraft}
-            onChangeAttribute={changeMotivationProficiencyAttribute}
-            onChangeName={changeMotivationProficiencyName}
-            onChangeReason={changeMotivationProficiencyReason}
-            disabled={!motivationActive}
-          />}
+          <HubMap nodes={BASE_HUB_TREE.nodes}
+            edges={BASE_HUB_TREE.edges}
+            chosenIds={chosenNodeIds}
+            isChoosable={isChoosable}
+            onNodeClick={handleNodeClick}
+            onBackgroundClick={resetInspectedNode}
+            panelNode={panelNode}>
 
-        {hasDecision(panelNode, "spendCp")
-          && <ProficiencyPanel
-            draft={proficiencyDraft}
-            entries={proficiencyChoices.filter((p) => p.source.type === "cp")}
-            currentCp={currentCp}
-            canAdd={canAddProficiency}
-            onAdd={buyProficiency}
-            onChangeAttribute={changeProficiencyAttribute}
-            onChangeName={changeProficiencyName}
-            onChangeReason={changeProficiencyReason}
-            onChangeKind={changeProficiencyKind}
-            disabled={!cpActive}
-          />}
+            {hasDecision(panelNode, "chooseOrigin")
+              && <OriginPanel originId={originId}
+                peopleId={peopleId}
+                boostChoices={boostChoices}
+                passiveAbilityId={originPassiveId}
+                activeAbilityId={originActiveId}
+                disabled={!originActive}
+                onChangeOrigin={changeOrigin}
+                onChangePeople={changePeople}
+                onChangeBoost={changeBoost}
+                onChangePassiveAbility={changeOriginPassiveAbility}
+                onChangeActiveAbility={changeOriginActiveAbility}
+              />}
 
-        {hasDecision(panelNode, "chooseDomain")
-          && <DomainPanel
-            domainId={domainId}
-            disabled={!domainActive}
-            onChangeDomain={changeDomain}
-          />
-        }
-      </HubMap>
+            {hasDecision(panelNode, "spendAp")
+              && <AttributePanel stats={stats}
+                boosts={boosts}
+                currentAp={currentAp}
+                canIncrease={(id) => apActive && canIncreaseStat(currentAp, stats, boosts, id)}
+                canDecrease={(id) => apActive && canDecreaseStat(stats, id)}
+                onStatIncrease={increaseStat}
+                onStatDecrease={decreaseStat}
+              />}
 
-      <button onClick={() => undoLastNode()}>Undo</button>
-      <button
-        disabled={nextNode === null}
-        onClick={() => {
-          if (nextNode !== null)
-            chooseNode(nextNode)
-        }
-        }>Next node</button>
+            {hasDecision(panelNode, "chooseMotivation")
+              && <MotivationPanel
+                motivationId={motivationId}
+                onChangeMotivation={changeMotivation}
+                draft={motivationProficiencyDraft}
+                onChangeAttribute={changeMotivationProficiencyAttribute}
+                onChangeName={changeMotivationProficiencyName}
+                onChangeReason={changeMotivationProficiencyReason}
+                disabled={!motivationActive}
+              />}
 
-      <button onClick={() => loadTestCharacter(FULL_BASE_HUB_CHARACTER)}>Full Test Character</button>
-      <button onClick={() => loadTestCharacter(REQUIRED_STEPS_CHARACTER)}>Required Steps Character</button>
+            {hasDecision(panelNode, "spendCp")
+              && <ProficiencyPanel
+                draft={proficiencyDraft}
+                entries={proficiencyChoices.filter((p) => p.source.type === "cp")}
+                currentCp={currentCp}
+                canAdd={canAddProficiency}
+                onAdd={buyProficiency}
+                onChangeAttribute={changeProficiencyAttribute}
+                onChangeName={changeProficiencyName}
+                onChangeReason={changeProficiencyReason}
+                onChangeKind={changeProficiencyKind}
+                disabled={!cpActive}
+              />}
 
-      <div>
-        <h1>Sparks</h1>
+            {hasDecision(panelNode, "chooseDomain")
+              && <DomainPanel
+                domainId={domainId}
+                disabled={!domainActive}
+                onChangeDomain={changeDomain}
+              />
+            }
+          </HubMap>
 
-        <button onClick={() => changeSparks(1)}>+</button>
-        <button onClick={() => changeSparks(-1)}>-</button>
-      </div>
+          <button onClick={() => undoLastNode()}>Undo</button>
+          <button
+            disabled={nextNode === null}
+            onClick={() => {
+              if (nextNode !== null)
+                chooseNode(nextNode)
+            }
+            }>Next node</button>
+
+          <button onClick={() => loadTestCharacter(FULL_BASE_HUB_CHARACTER)}>Full Test Character</button>
+          <button onClick={() => loadTestCharacter(REQUIRED_STEPS_CHARACTER)}>Required Steps Character</button>
+          <button onClick={() => changeSparks(1)}>+1 Spark</button>
+          <button onClick={() => changeSparks(-1)}>-1 Spark</button>
+        </>
+      )}
+
+      {currentTab === "rules" && (
+        <RulesPage />
+      )}
     </main>
   )
 }
