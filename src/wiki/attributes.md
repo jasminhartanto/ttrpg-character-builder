@@ -1,4 +1,3 @@
-# Attributes
 | Attribute | Meaning |
 | --- | --- |
 | BOD | Body |

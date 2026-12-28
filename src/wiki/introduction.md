@@ -1,3 +1,1 @@
-# Introduction
-
 Welcome to Wyrdbound!

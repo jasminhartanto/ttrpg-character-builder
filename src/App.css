@@ -212,6 +212,9 @@ main {
   --map-nebula-b: #a8506a;
   --map-panel: #0f2532f2;
   --map-panel-border: #3d6678;
+  --map-page: #0c1e2a;
+  --map-line: #25414f;
+  --map-box: #143040;
   --map-heading: 'Marcellus', serif;
   --map-body: 'Mulish Variable', sans-serif;
 }
@@ -322,5 +325,249 @@ main {
   :disabled {
     opacity: 0.5;
     cursor: default;
+  }
+}
+
+/* ---------- RULES WIKI ---------- */
+
+.wiki {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 90vh;
+  text-align: left;
+  font: 17px/1.65 var(--map-body);
+  letter-spacing: 0;
+  color-scheme: dark;
+  color: var(--map-ink);
+  background: var(--map-sky);
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--map-choosable);
+      outline-offset: -2px;
+    }
+  }
+
+  /* Page list: stars on a thread */
+  nav {
+    padding: 28px 12px 28px 16px;
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    > ul {
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 20px auto 20px 10px;
+        border-left: 1.5px solid var(--map-line);
+      }
+    }
+
+    button {
+      position: relative;
+      width: 100%;
+      min-height: 40px;
+      padding: 4px 4px 4px 32px;
+      text-align: left;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 50%;
+        width: 10px;
+        height: 10px;
+        translate: 0 -50%;
+        border-radius: 50%;
+        background: var(--map-ink);
+      }
+
+      &.empty { color: var(--map-dim); }
+      &.empty::before { background: var(--map-dim); }
+      &:hover { color: var(--map-glow); }
+
+      &[aria-current] {
+        color: var(--map-glow);
+        font-weight: 700;
+      }
+
+      &[aria-current]::before {
+        left: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 0;
+        background: var(--map-chosen);
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+      }
+    }
+
+    ul ul button {
+      min-height: 34px;
+      padding-left: 46px;
+      font-size: 16px;
+
+      &:not([aria-current])::before {
+        left: 8px;
+        width: 6px;
+        height: 6px;
+      }
+    }
+  }
+
+  .wiki-page {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--map-page);
+  }
+
+  header {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+    background: var(--map-sky);
+
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .nebula { stop-color: var(--map-nebula-a); }
+    .dust { fill: var(--map-ink); }
+    .star { fill: var(--map-chosen); }
+    .thread-light { fill: none; stroke: var(--map-thread-light); stroke-width: 1.8; }
+    .thread-dark { fill: none; stroke: var(--map-thread-dark); stroke-width: 1.6; }
+
+    h1 {
+      position: absolute;
+      left: 48px;
+      bottom: 20px;
+      margin: 0;
+      font: 400 46px/1.05 var(--map-heading);
+      letter-spacing: 0;
+      color: var(--map-chosen);
+    }
+  }
+
+  article {
+    flex: 1;
+    padding: 30px 48px;
+
+    > * { max-width: 680px; box-sizing: border-box; }
+
+    h2, h3 {
+      font-family: var(--map-heading);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: 0;
+      color: var(--map-ink);
+    }
+
+    h2 { font-size: 27px; margin: 36px 0 10px; }
+    h3 { font-size: 21px; margin: 26px 0 8px; }
+    > :first-child { margin-top: 0; }
+
+    p { margin: 0 0 16px; }
+    strong { color: var(--map-glow); }
+    em { font-synthesis: style; } /* Mulish is loaded without its italic */
+    del { color: var(--map-dim); }
+    a { color: var(--map-choosable); }
+    img { max-width: 100%; }
+
+    ul, ol { margin: 0 0 16px; padding-left: 24px; }
+    li { margin-bottom: 4px; }
+    li > ul, li > ol { margin: 4px 0 0; }
+    li::marker { color: var(--map-thread-dark); }
+    .contains-task-list { padding-left: 0; list-style: none; }
+
+    hr {
+      margin: 32px 0;
+      border: 0;
+      border-top: 1px solid var(--map-thread-dark);
+    }
+
+    code {
+      display: inline;
+      padding: 2px 6px;
+      color: var(--map-glow);
+      background: var(--map-box);
+    }
+
+    pre {
+      margin: 0 0 16px;
+      padding: 14px 18px;
+      overflow-x: auto;
+      border-radius: 10px;
+      background: var(--map-sky);
+
+      code { padding: 0; color: var(--map-ink); background: none; }
+    }
+
+    blockquote {
+      margin: 20px 0;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: var(--map-box);
+
+      > :last-child { margin-bottom: 0; }
+    }
+  }
+
+  .wiki-empty { color: var(--map-dim); }
+
+  .wiki-table {
+    margin: 0 0 20px;
+    overflow-x: auto;
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 14px 9px 0; text-align: left; vertical-align: top; }
+    td { border-bottom: 1px solid var(--map-line); }
+
+    th {
+      font: 400 19px var(--map-heading);
+      color: var(--map-glow);
+      border-bottom: 2px solid var(--map-thread-dark);
+    }
+  }
+
+  footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 48px;
+    border-top: 1px solid var(--map-line);
+
+    button {
+      min-height: 44px;
+      padding: 0;
+      font: 400 19px var(--map-heading);
+      color: var(--map-glow);
+    }
+
+    .next { margin-left: auto; }
+  }
+
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+
+    header { height: 150px; }
+    header h1 { left: 20px; font-size: 34px; }
+    article { padding: 24px 20px; }
+    footer { padding-inline: 20px; }
   }
 }
