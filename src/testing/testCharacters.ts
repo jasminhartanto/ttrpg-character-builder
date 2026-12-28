@@ -1,32 +1,13 @@
 // Only for testing: ready-made characters, so you don't have to click through the builder.
-
-import type { AttributeId, Stats } from "../rules/attributes";
-import type { DomainId } from "../rules/domains";
-import type { ProficiencyDraft, ProficiencyEntry } from "../rules/proficiencies";
-
-// One field per state in App.tsx
-export type TestCharacter = {
-    originId: string,
-    peopleId: string,
-    boostChoices: AttributeId[],
-    passiveId: string,
-    activeId: string,
-    stats: Stats,
-    motivationId: string,
-    motivationProficiencyDraft: ProficiencyDraft,
-    proficiencyChoices: ProficiencyEntry[],
-    domainId: DomainId | null,
-    earnedSparks: number,
-    chosenNodeIds: string[]
-};
+import type { Character } from "../rules/character";
 
 // The four required nodes are chosen and complete, 6 Sparks left. Next: weapon or Domain Spark.
-export const REQUIRED_STEPS_CHARACTER: TestCharacter = {
+export const REQUIRED_STEPS_CHARACTER: Character = {
     originId: "earthly",
     peopleId: "human",
     boostChoices: ["body", "dexterity"],
-    passiveId: "tenacity",
-    activeId: "luck",
+    originPassiveId: "tenacity",
+    originActiveId: "luck",
     stats: { body: 2, dexterity: 1, intellect: 0, instinct: 1, influence: 0 }, // bought values: 5 AP
     motivationId: "hearthbound",
     motivationProficiencyDraft: {
@@ -75,7 +56,7 @@ export const REQUIRED_STEPS_CHARACTER: TestCharacter = {
 };
 
 // All 10 Sparks are spent, only "start adventure" is left. Takes both the weapon and the magic path.
-export const FULL_BASE_HUB_CHARACTER: TestCharacter = {
+export const FULL_BASE_HUB_CHARACTER: Character = {
     ...REQUIRED_STEPS_CHARACTER,
     proficiencyChoices: [
         ...REQUIRED_STEPS_CHARACTER.proficiencyChoices,

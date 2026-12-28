@@ -18,7 +18,6 @@ import { EMPTY_CHARACTER } from './rules/character'
 import type { AttributeId } from "./rules/attributes"
 import type { ProficiencyEntry, ProficiencyDraft, ProficiencyKind } from './rules/proficiencies'
 import type { DecisionEffectType } from './rules/effects'
-import type { TestCharacter } from './testing/testCharacters'
 import type { DomainId } from './rules/domains'
 import type { Character } from './rules/character'
 
@@ -251,22 +250,8 @@ function App() {
   }
 
   // ---------- CHARACTER FUNCTIONS -----------
-  function loadTestCharacter(testCharacter: TestCharacter) {
-    setCharacter(prev => ({
-      ...prev,
-      stats: testCharacter.stats,
-      originId: testCharacter.originId,
-      peopleId: testCharacter.peopleId,
-      boostChoices: testCharacter.boostChoices,
-      originPassiveId: testCharacter.passiveId,
-      originActiveId: testCharacter.activeId,
-      domainId: testCharacter.domainId,
-      earnedSparks: testCharacter.earnedSparks,
-      motivationId: testCharacter.motivationId,
-      motivationProficiencyDraft: testCharacter.motivationProficiencyDraft,
-      proficiencyChoices: testCharacter.proficiencyChoices,
-      chosenNodeIds: testCharacter.chosenNodeIds
-    }));
+  function replaceCharacter(character: Character) {
+    setCharacter(character);
 
     setProficiencyDraft(EMPTY_PROFICIENCY_DRAFT);
     resetInspectedNode();
@@ -277,9 +262,7 @@ function App() {
     if (char === null)
       return;
 
-    setCharacter(char);
-    setProficiencyDraft(EMPTY_PROFICIENCY_DRAFT);
-    resetInspectedNode();
+    replaceCharacter(char);
   }
 
   // ---------- PROFICIENCY FUNCTIONS -----------
@@ -524,8 +507,8 @@ function App() {
             }
             }>Next node</button>
 
-          <button onClick={() => loadTestCharacter(FULL_BASE_HUB_CHARACTER)}>Full Test Character</button>
-          <button onClick={() => loadTestCharacter(REQUIRED_STEPS_CHARACTER)}>Required Steps Character</button>
+          <button onClick={() => replaceCharacter(FULL_BASE_HUB_CHARACTER)}>Full Test Character</button>
+          <button onClick={() => replaceCharacter(REQUIRED_STEPS_CHARACTER)}>Required Steps Character</button>
           <button onClick={() => changeSparks(1)}>+1 Spark</button>
           <button onClick={() => changeSparks(-1)}>-1 Spark</button>
           <button onClick={() => saveCharacter(character)}>Save Character</button>
