@@ -31,6 +31,7 @@ import MotivationPanel from './components/MotivationPanel'
 import ProficiencyPanel from './components/ProficiencyPanel'
 import DomainPanel from './components/DomainPanel'
 import RulesPage from './components/RulesPage'
+import { loadCharacter, saveCharacter } from './storage/characterStorage'
 
 // TEST TREE BEFORE START 
 validateTree(BASE_HUB_TREE);
@@ -249,7 +250,7 @@ function App() {
     setCharacter(prev => ({ ...prev, domainId: domain }));
   }
 
-  // ---------- TEST CHARACTER -----------
+  // ---------- CHARACTER FUNCTIONS -----------
   function loadTestCharacter(testCharacter: TestCharacter) {
     setCharacter(prev => ({
       ...prev,
@@ -267,6 +268,16 @@ function App() {
       chosenNodeIds: testCharacter.chosenNodeIds
     }));
 
+    setProficiencyDraft(EMPTY_PROFICIENCY_DRAFT);
+    resetInspectedNode();
+  }
+
+  function handleLoadCharacter() {
+    const char = loadCharacter();
+    if (char === null)
+      return;
+
+    setCharacter(char);
     setProficiencyDraft(EMPTY_PROFICIENCY_DRAFT);
     resetInspectedNode();
   }
@@ -517,6 +528,8 @@ function App() {
           <button onClick={() => loadTestCharacter(REQUIRED_STEPS_CHARACTER)}>Required Steps Character</button>
           <button onClick={() => changeSparks(1)}>+1 Spark</button>
           <button onClick={() => changeSparks(-1)}>-1 Spark</button>
+          <button onClick={() => saveCharacter(character)}>Save Character</button>
+          <button onClick={() => handleLoadCharacter()}>Load Character</button>
         </>
       )}
 
