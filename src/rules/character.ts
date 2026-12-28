@@ -3,6 +3,7 @@ import type { DomainId } from "./domains";
 import { EMPTY_PROFICIENCY_DRAFT, type ProficiencyDraft, type ProficiencyEntry } from "./proficiencies";
 
 export type Character = {
+    name: string,
     stats: Stats,
     originId: string | null,
     peopleId: string | null,
@@ -18,6 +19,7 @@ export type Character = {
 };
 
 export const EMPTY_CHARACTER: Character = {
+    name: "",
     stats: EMPTY_STATS,
     originId: null,
     peopleId: null,

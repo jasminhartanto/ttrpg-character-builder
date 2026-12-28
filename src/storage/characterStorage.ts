@@ -22,10 +22,13 @@ export function exportCharacter(character: Character): void {
         type: "application/json"
     });
     const url = URL.createObjectURL(file);
+    
+    const characterName = character.name.trim();
+    const fileName = characterName === "" ? "character" : characterName;
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "character.json";
+    link.download = fileName + ".json";
     link.click();
 
     URL.revokeObjectURL(url);

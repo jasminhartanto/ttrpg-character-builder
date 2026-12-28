@@ -162,6 +162,14 @@ function App() {
   }
 
   // --------- CHANGE FUNCTIONS ------------
+
+  function changeName(newName: string) {
+    setCharacter(prev => ({
+      ...prev,
+      name: newName
+    }));
+  }
+
   function changeOrigin(newOriginId: string | null) {
     const newOrigin = ORIGINS.find((o) => o.id === newOriginId);
     setCharacter(prev => ({
@@ -442,6 +450,11 @@ function App() {
       {currentTab === "starMap" && (
         <>
           <h1>Character Builder</h1>
+
+          <input type="text"
+            placeholder="Name the character!"
+            value={character.name}
+            onChange={(e) => changeName(e.target.value)} />
 
           <HubMap nodes={BASE_HUB_TREE.nodes}
             edges={BASE_HUB_TREE.edges}
