@@ -4,9 +4,14 @@ import attributes from "./attributes.md?raw";
 import proficiencies from "./proficiencies.md?raw";
 import origins from "./origins.md?raw";
 import motivations from "./motivations.md?raw";
+import combatStats from "./combatStats.md?raw";
+import weapons from "./weapons.md?raw";
+import magic from "./magic.md?raw";
+import defenses from "./defenses.md?raw";
 import combat from "./combat.md?raw";
 import combatActions from "./combatActions.md?raw";
 import combatFlow from "./combatFlow.md?raw";
+import zones from "./zones.md?raw";
 import testPage from "./testPage.md?raw";
 
 export type WikiPage = {
@@ -55,6 +60,30 @@ export const WIKI_PAGES = [
         content: motivations
     },
     {
+        id: "combatStats",
+        displayName: "Combat Stats",
+        parentId: null,
+        content: combatStats
+    },
+    {
+        id: "weapons",
+        displayName: "Weapons",
+        parentId: "combatStats",
+        content: weapons
+    },
+    {
+        id: "magic",
+        displayName: "Magic",
+        parentId: "combatStats",
+        content: magic
+    },
+    {
+        id: "defenses",
+        displayName: "Defenses",
+        parentId: "combatStats",
+        content: defenses
+    },
+    {
         id: "combat",
         displayName: "Combat",
         parentId: null,
@@ -71,6 +100,12 @@ export const WIKI_PAGES = [
         displayName: "Combat Flow",
         parentId: "combat",
         content: combatFlow
+    },
+    {
+        id: "zones",
+        displayName: "Zones",
+        parentId: "combat",
+        content: zones
     },
     {
         id: "testPage",

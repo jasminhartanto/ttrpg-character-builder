@@ -44,7 +44,7 @@ A character can maintain **one** lasting effect at a time. Later nodes may raise
 
 >**Cost**: 1 WP per die, no CTs
 
->**Example**: Creating a fire **under** an enemy is an attack: roll against their Evasion and pay 1 CT. Creating a fire **behind** an enemy changes the environment: no roll and no CT.
+>**Example**: Creating a fire **under** an enemy is an attack: roll against their EV and pay 1 CT. Creating a fire **behind** an enemy changes the environment: no roll and no CT.
 
 ## Using an object
 
@@ -71,5 +71,5 @@ Each reaction requires at least one unlocked node. The number of nodes determine
 | Reaction | Protects against | Raises |
 | :---- | :---- | :---- |
 | **Parry** | Physical attacks | Armor Class (AC) |
-| **Dodge** | Environmental effects | Evasion |
-| **Mental Defense** | Mental attacks | Mental Resistance |
+| **Dodge** | Environmental effects | Evasion (EV) |
+| **Mental Defense** | Mental attacks | Mental Resistance (MR) |
