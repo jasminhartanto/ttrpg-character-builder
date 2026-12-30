@@ -5,7 +5,7 @@ import proficiencies from "./proficiencies.md?raw";
 import origins from "./origins.md?raw";
 import motivations from "./motivations.md?raw";
 import combat from "./combat.md?raw";
-import defense from "./defense.md?raw";
+import combatActions from "./combatActions.md?raw";
 import combatFlow from "./combatFlow.md?raw";
 import testPage from "./testPage.md?raw";
 
@@ -61,10 +61,10 @@ export const WIKI_PAGES = [
         content: combat
     },
     {
-        id: "defense",
-        displayName: "Defense",
+        id: "combatActions",
+        displayName: "Combat Actions",
         parentId: "combat",
-        content: defense
+        content: combatActions
     },
     {
         id: "combatFlow",

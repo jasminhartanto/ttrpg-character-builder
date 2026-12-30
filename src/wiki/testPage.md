@@ -96,10 +96,10 @@ A box can hold several paragraphs and lists. Put a `>` in front of every line, a
 
 ```md
 [A website](https://commonmark.org/help/)
-[Another wiki page](#defense)
+[Another wiki page](#combatActions)
 ```
 
-[A website](https://commonmark.org/help/) works already. Links to other wiki pages, such as [Defense](#defense), do not open the page yet.
+[A website](https://commonmark.org/help/) works already. Links to other wiki pages, such as [Combat Actions](#combatActions), do not open the page yet.
 
 ## Image
 
