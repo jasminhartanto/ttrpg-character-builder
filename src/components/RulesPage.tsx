@@ -2,6 +2,7 @@ import { useState } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { WIKI_PAGES, type WikiPageId } from "../wiki/pages";
+import remarkLayout from "../wiki/remarkLayout";
 import WikiHeader from "./WikiHeader";
 
 // Own rendering for single Markdown elements: wide tables scroll inside their box
@@ -60,7 +61,7 @@ export default function RulesPage() {
                 <article>
                     {activePage.content.trim() === ""
                         ? <p className="wiki-empty">This page is still unwritten.</p>
-                        : <Markdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>
+                        : <Markdown remarkPlugins={[remarkGfm, remarkLayout]} components={MARKDOWN_COMPONENTS}>
                             {activePage.content}
                         </Markdown>}
                 </article>

@@ -43,6 +43,15 @@ export const ABILITIES: Ability[] = [
         kind: "active",
         source: { type: "origin", originId: "earthly" }
     },
+    {
+        id: "shape_luck",
+        kind: "active",
+        source: {
+            type: "origin",
+            originId: "earthly",
+            peopleId: "halfling"
+        }
+    },
 
     // ---------FEY-----------
     {
@@ -151,6 +160,16 @@ export const ABILITIES: Ability[] = [
         kind: "active",
         source: { type: "origin", originId: "planar", peopleId: "aasimar" }
     },
+    {
+        id: "devils_bargain",
+        kind: "active",
+        source: { type: "origin", originId: "planar", peopleId: "tiefling" }
+    },
+    {
+        id: "dragons_breath",
+        kind: "active",
+        source: { type: "origin", originId: "planar", peopleId: "dragonborn" }
+    },
     // ---------- UNDEAD -------------
     {
         id: "dead_anatomy",
@@ -191,6 +210,11 @@ export const ABILITIES: Ability[] = [
         id: "unnerving_presence",
         kind: "active",
         source: { type: "origin", originId: "undead", peopleId: "zombie" }
+    },
+    {
+        id: "past_life",
+        kind: "active",
+        source: { type: "origin", originId: "undead", peopleId: "skeleton" }
     },
     // --------- MOTIVATIONS --------------
     {

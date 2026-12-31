@@ -82,6 +82,66 @@ A box can hold several paragraphs and lists. Put a `>` in front of every line, a
 > - Parry
 > - Dodge
 
+## Columns
+
+Every paragraph between the two comments starts a new column. The comments themselves stay invisible. This also works inside a box, with a `>` in front of every line.
+
+```md
+<!-- columns -->
+
+**Passive**:
+- Parry
+
+**Active**:
+- Dodge
+
+<!-- /columns -->
+```
+
+<!-- columns -->
+
+**Passive**:
+- Parry
+
+**Active**:
+- Dodge
+
+<!-- /columns -->
+
+## Cards
+
+Every heading between the two comments starts a new card. An image always moves to the top of its card.
+
+```md
+<!-- cards -->
+
+### With image
+
+![Short description](/favicon.svg)
+
+A short text.
+
+### Without image
+
+A short text.
+
+<!-- /cards -->
+```
+
+<!-- cards -->
+
+### With image
+
+![Short description](/favicon.svg)
+
+A short text.
+
+### Without image
+
+A short text.
+
+<!-- /cards -->
+
 ## Checklist
 
 ```md

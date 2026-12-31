@@ -16,14 +16,16 @@ A character attacks an enemy within reach of their weapon. **Melee weapons** rea
 
 ## Casting a spell
 
-The player combines two words, an **action** (e.g. "create") and a **domain** (e.g. "fire"), and describes the magical effect they want. The **Domain Spark** alone creates a harmless effect.
+The player combines two words, an **action** (e.g. "create") and a **domain** (e.g. "fire"), and describes the magical effect they want. With the **Domain Spark** alone, they can cast the **cantrip** it grants. Details are explained in Magic.
 
 The unlocked nodes determine the strength of the spell:
 
-- **Action nodes:** the maximum number of dice. The player chooses how many of them to use.
+- **Action nodes:** the maximum Willpower (WP) per spell. Each WP gives 2 dice. The player chooses how much to spend.
 - **Domain nodes:** the type of dice, following the dice ladder (1 node = d4, 2 nodes = d6, and so on).
 
->**Cost**: 1 Willpower (WP) per die, plus CTs depending on the target
+The dice can be split between damage or healing and **effects**, e.g. 2 dice to knock a target prone.
+
+>**Cost**: 1 WP per 2 dice, plus CTs depending on the target
 
 | Target | CTs |
 | :---- | :---- |
@@ -32,7 +34,9 @@ The unlocked nodes determine the strength of the spell:
 | Healing others | 1 per target |
 | Healing yourself | 1, but you keep it |
 
->**Example**: A mage has 2 nodes in "create" and 1 node in "fire". They attack an enemy with a firebolt and roll against their AC. Using both dice, they deal 2d4 damage for 2 WP and 1 CT. A weaker firebolt deals 1d4 damage for 1 WP and 1 CT.
+>**Example**: A mage has 2 nodes in "create" and 1 node in "fire". They attack an enemy with a firebolt and roll against their AC. At full strength, they deal 4d4 damage for 2 WP and 1 CT. A weaker firebolt deals 2d4 damage for 1 WP and 1 CT.
+
+A later node, **Spillover**, lets excess damage carry over: if a spell defeats an enemy, the remaining damage goes to another one. Only the original targets cost and receive CTs (details TBD).
 
 If a spell targets several enemies, the DM chooses which of them gets the spotlight. If it heals several allies, the group chooses.
 
@@ -42,7 +46,7 @@ A spell is an **attack** if it is meant to harm someone who has to react to it d
 
 A character can maintain **one** lasting effect at a time. Later nodes may raise this limit.
 
->**Cost**: 1 WP per die, no CTs
+>**Cost**: 1 WP per 2 dice, no CTs
 
 >**Example**: Creating a fire **under** an enemy is an attack: roll against their EV and pay 1 CT. Creating a fire **behind** an enemy changes the environment: no roll and no CT.
 

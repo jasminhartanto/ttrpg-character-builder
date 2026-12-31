@@ -527,6 +527,63 @@ main {
     }
   }
 
+  /* Layouts from remarkLayout.ts */
+  .wiki-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px 28px;
+
+    p { margin-bottom: 6px; }
+    ul { margin: 0; padding-left: 18px; }
+  }
+
+  article > .wiki-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 18px;
+    max-width: 960px;
+    margin: 24px 0;
+
+    > .wiki-group {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px;
+      overflow: hidden;
+      border: 1px solid var(--map-line);
+      border-radius: 12px;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    h3 { margin: 0 0 6px; color: var(--map-chosen); }
+    p { margin-bottom: 12px; }
+    ul { margin: 0; padding-left: 18px; }
+
+    /* An image always sits at the top of the card and fills its width */
+    p:has(> img:only-child) {
+      order: -1;
+      margin: -18px -20px 14px;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    /* Abilities of a single people line up at the bottom */
+    blockquote {
+      margin: auto 0 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--map-thread-dark);
+      border-radius: 0;
+      background: none;
+
+      p { margin-bottom: 4px; }
+    }
+  }
+
   .wiki-empty { color: var(--map-dim); }
 
   .wiki-table {
